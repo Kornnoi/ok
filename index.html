@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share Flex Message</title>
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Kanit', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #f0f2f5;
+        }
+        .msg {
+            display: none;
+            padding: 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            font-size: 18px;
+            text-align: center;
+            max-width: 80%;
+        }
+        #errorMsg { color: #e74c3c; }
+        #successMsg { color: #2ecc71; }
+    </style>
+</head>
+<body>
+    <div class="msg" id="loadingMsg">⏳ กำลังเตรียมการแชร์...</div>
+    <div class="msg" id="successMsg">✅ แชร์ให้เพื่อนสำเร็จแล้ว</div>
+    <div class="msg" id="errorMsg">❌ เกิดข้อผิดพลาด</div> 
+
+    <script>
+        // โครงสร้าง Flex Message ที่แก้ไขการซ้อน Object ให้ถูกต้อง
+        const flexMessage = {
+            type: "flex",
+            altText: "📚 แนะนำหนังสือน่าอ่าน โดย นตท.ชั้นปีที่ 2",
+            contents: {
+                type: "carousel",
+                contents: [
+                    {
+                        type: "bubble",
+                        body: {
+                            type: "box",
+                            layout: "vertical",
+                            contents: [
+                                {
+                                    type: "image",
+                                    url: "https://img5.pic.in.th/file/secure-sv1/a1c7ea483c904a22ffd64dd050b32e91.png",
+                                    size: "full",
+                                    aspectMode: "cover",
+                                    aspectRatio: "2.3:3"
+                                },
+                                {
+                                    type: "button",
+                                    action: {
+                                        type: "uri",
+                                        uri: "https://liff.line.me/2008854721-QCcsuagQ",
+                                        label: "แชร์ต่อ"
+                                    },
+                                    position: "absolute",
+                                    offsetTop: "70%",
+                                    offsetStart: "15%",
+                                    offsetEnd: "18%"
+                                }
+                            ],
+                            paddingAll: "none"
+                        }
+                    },
+                    {
+                        type: "bubble",
+                        hero: {
+                            type: "image",
+                            url: "https://img5.pic.in.th/file/secure-sv1/39977981c3b358bbc8a8a2f95a2e0578.png",
+                            size: "full",
+                            aspectMode: "cover",
+                            aspectRatio: "2.9:3"
+                        },
+                        body: {
+                            type: "box",
+                            layout: "vertical",
+                            backgroundColor: "#9370DB",
+                            contents: [
+                                {
+                                    type: "text",
+                                    text: "ชื่อหนังสือ : เรื่องเล่าของเจ้าชายหมายเลข 7",
+                                    weight: "bold",
+                                    size: "md",
+                                    color: "#4A148C",
+                                    wrap: true
+                                },
+                                {
+                                    type: "text",
+                                    text: "แนะนำโดย : นตท.ณัฐพัชร์ แปกลาง",
+                                    size: "sm",
+                                    color: "#ffffff",
+                                    wrap: true
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        type: "bubble",
+                        hero: {
+                            type: "image",
+                            url: "https://img2.pic.in.th/-1aa063c9ebf480d6e.png",
+                            size: "full",
+                            aspectMode: "cover",
+                            aspectRatio: "2.9:3"
+                        },
+                        body: {
+                            type: "box",
+                            layout: "vertical",
+                            backgroundColor: "#9370DB",
+                            contents: [
+                                {
+                                    type: "text",
+                                    text: "ชื่อหนังสือ : โลกเวทมนต์ของคาออส",
+                                    weight: "bold",
+                                    size: "md",
+                                    color: "#4A148C",
+                                    wrap: true
+                                },
+                                {
+                                    type: "text",
+                                    text: "แนะนำโดย : นตท.ภโวทัย มีสุข",
+                                    size: "sm",
+                                    color: "#ffffff",
+                                    wrap: true
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        };
+
+        function displayMessage(id) {
+            document.querySelectorAll('.msg').forEach(el => el.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+        }
+
+        async function main() {
+            displayMessage('loadingMsg');
+            
+            try {
+                // 1. Initialize LIFF
+                await liff.init({ liffId: "2008854721-QCcsuagQ" });  
+
+                // 2. Login Check
+                if (!liff.isLoggedIn()) {
+                    liff.login();
+                    return;
+                }
+                
+                // 3. Share Target Picker
+                if (liff.isApiAvailable("shareTargetPicker")) {
+                    const result = await liff.shareTargetPicker([flexMessage]);
+                    if (result) {
+                        displayMessage('successMsg');
+                        setTimeout(() => liff.closeWindow(), 2000);
+                    } else {
+                        // User cancelled
+                        liff.closeWindow();
+                    }
+                } else {
+                    throw new
