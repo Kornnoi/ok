@@ -168,4 +168,18 @@
                         liff.closeWindow();
                     }
                 } else {
-                    throw new
+                    throw new Error("กรุณาเปิดในแอป LINE เท่านั้น");
+                }
+
+            } catch (err) {
+                console.error(err);
+                const errorMsgElement = document.getElementById('errorMsg');
+                errorMsgElement.innerHTML = `❌ เกิดข้อผิดพลาด: <br>${err.message}`;
+                displayMessage('errorMsg');
+            }
+        }
+
+        main();
+    </script>
+</body>
+</html>
